@@ -255,9 +255,112 @@
       }
       .moments .shot { flex: 0 0 74%; width: 74%; height: 220px; scroll-snap-align: center; transform: none; }
     }
+
+    /* ---------- Invitation landing (envelope that opens) ---------- */
+    body.invite-open { overflow: hidden; }
+    .invite { position: fixed; inset: 0; z-index: 1000; perspective: 1800px; overflow: hidden; }
+    .invite[hidden] { display: none !important; }
+    .invite-half {
+      position: absolute; inset: 0; overflow: hidden;
+      background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .62 0 0 0 0 .5 0 0 0 0 .18 0 0 0 .2 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+        radial-gradient(ellipse at 50% 42%, #fff4c7 0%, #fbe9a6 55%, #f4d977 100%);
+      backface-visibility: hidden; will-change: transform, opacity;
+      transition: transform 1.35s cubic-bezier(.62, .04, .2, 1) .45s, opacity .45s ease 1.25s;
+    }
+    .invite-half::before {
+      content: ""; position: absolute; inset: 14px; border: 1.5px solid rgba(47, 111, 174, .35); border-radius: 6px; pointer-events: none;
+    }
+    .invite-half.left  { clip-path: inset(0 50% 0 0); transform-origin: 0 50%; }
+    .invite-half.right { clip-path: inset(0 0 0 50%); transform-origin: 100% 50%; }
+    .invite.is-open .invite-half.left  { transform: rotateY(-108deg); opacity: 0; }
+    .invite.is-open .invite-half.right { transform: rotateY(108deg);  opacity: 0; }
+
+    .invite-lines { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #2f6fae; stroke-width: 2.2; stroke-linecap: round; filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .75)); }
+    .invite-lines path { vector-effect: non-scaling-stroke; }
+    .invite-lines .thin { stroke-width: 1; opacity: .4; }
+
+    .invite-mono {
+      position: absolute; left: 0; right: 0; top: 21%;
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; column-gap: clamp(12px, 3.2vw, 26px);
+      font-family: "Source Serif 4", Georgia, serif; font-weight: 400;
+      font-size: clamp(54px, 15vw, 104px); line-height: 1; color: #1d4f86;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, .85), 0 -1px 0 rgba(27, 63, 107, .28);
+    }
+    .invite-mono .g { justify-self: end; }
+    .invite-mono .k { justify-self: start; }
+    .invite-mono .bar { width: 2px; height: .95em; background: #1d4f86; box-shadow: 1px 0 0 rgba(255, 255, 255, .8); }
+
+    .invite-names { position: absolute; left: 0; right: 0; bottom: calc(11% + env(safe-area-inset-bottom, 0px)); text-align: center; color: #1d4f86; }
+    .invite-names .script { display: block; font-family: "Great Vibes", cursive; font-size: clamp(34px, 9vw, 54px); line-height: 1.1; }
+    .invite-names .when { display: block; margin-top: 6px; font-size: 13px; letter-spacing: .24em; text-transform: uppercase; color: #5d7594; font-weight: 600; }
+
+    .seal {
+      position: absolute; left: 50%; top: 50%; z-index: 2;
+      width: clamp(96px, 26vw, 132px); aspect-ratio: 1; padding: 0; border: 0; background: none; cursor: pointer;
+      transform: translate(-50%, -50%); touch-action: manipulation;
+      filter: drop-shadow(0 6px 8px rgba(27, 63, 107, .32));
+      transition: transform .6s cubic-bezier(.5, 0, .3, 1.2), opacity .45s ease .1s;
+      animation: seal-breathe 2.8s ease-in-out infinite;
+    }
+    .seal svg { width: 100%; height: 100%; display: block; overflow: visible; }
+    .seal::after { content: ""; position: absolute; inset: 8%; border-radius: 50%; border: 2px solid rgba(47, 111, 174, .5); animation: seal-ring 2.8s ease-out infinite; pointer-events: none; }
+    .seal:focus-visible { outline: 3px solid #1d4f86; outline-offset: 6px; border-radius: 50%; }
+    .invite.is-open .seal { animation: none; opacity: 0; transform: translate(-50%, -50%) scale(1.35) rotate(35deg); pointer-events: none; }
+    .invite.is-open .seal::after { display: none; }
+
+    .invite-hint { position: absolute; left: 0; right: 0; top: calc(50% + clamp(64px, 17vw, 88px)); text-align: center; z-index: 2; font-size: 13px; letter-spacing: .26em; text-transform: uppercase; color: #1d4f86; font-weight: 600; transition: opacity .3s ease; }
+    .invite.is-open .invite-hint { opacity: 0; }
+
+    .wrap.reveal { animation: reveal 1s ease both; }
+    @keyframes reveal { from { opacity: 0; transform: translateY(18px) scale(.97); } to { opacity: 1; transform: none; } }
+    @keyframes seal-breathe { 0%, 100% { scale: 1; } 50% { scale: 1.07; } }
+    @keyframes seal-ring { 0% { transform: scale(.9); opacity: .8; } 100% { transform: scale(1.7); opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) {
+      .invite-half { transition: opacity .4s ease; }
+      .invite.is-open .invite-half.left, .invite.is-open .invite-half.right { transform: none; opacity: 0; }
+      .seal, .seal::after, .wrap.reveal { animation: none; }
+      .invite.is-open .seal { transform: translate(-50%, -50%); }
+    }
   </style>
+  <noscript><style>.invite { display: none !important; }</style></noscript>
 </head>
 <body>
+<div id="invite" class="invite" role="dialog" aria-modal="true" aria-label="Wedding invitation">
+  <div class="invite-half left" aria-hidden="true">
+      <svg class="invite-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,31 C15,32 22,38 31,43 S44,49 50,50"/><path d="M100,31 C85,32 78,38 69,43 S56,49 50,50"/>
+        <path d="M0,69 C15,68 22,62 31,57 S44,51 50,50"/><path d="M100,69 C85,68 78,62 69,57 S56,51 50,50"/>
+        <g class="thin"><path transform="translate(0 2.4)" d="M0,31 C15,32 22,38 31,43 S44,49 50,50"/><path transform="translate(0 2.4)" d="M100,31 C85,32 78,38 69,43 S56,49 50,50"/>
+        <path transform="translate(0 -2.4)" d="M0,69 C15,68 22,62 31,57 S44,51 50,50"/><path transform="translate(0 -2.4)" d="M100,69 C85,68 78,62 69,57 S56,51 50,50"/></g>
+      </svg>
+      <div class="invite-mono"><span class="g">G</span><span class="bar"></span><span class="k">K</span></div>
+      <div class="invite-names"><span class="script" data-couple>Kevin &amp; Godley</span><span class="when" data-date>May 15, 2027</span></div>
+  </div>
+  <div class="invite-half right" aria-hidden="true">
+      <svg class="invite-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,31 C15,32 22,38 31,43 S44,49 50,50"/><path d="M100,31 C85,32 78,38 69,43 S56,49 50,50"/>
+        <path d="M0,69 C15,68 22,62 31,57 S44,51 50,50"/><path d="M100,69 C85,68 78,62 69,57 S56,51 50,50"/>
+        <g class="thin"><path transform="translate(0 2.4)" d="M0,31 C15,32 22,38 31,43 S44,49 50,50"/><path transform="translate(0 2.4)" d="M100,31 C85,32 78,38 69,43 S56,49 50,50"/>
+        <path transform="translate(0 -2.4)" d="M0,69 C15,68 22,62 31,57 S44,51 50,50"/><path transform="translate(0 -2.4)" d="M100,69 C85,68 78,62 69,57 S56,51 50,50"/></g>
+      </svg>
+      <div class="invite-mono"><span class="g">G</span><span class="bar"></span><span class="k">K</span></div>
+      <div class="invite-names"><span class="script" data-couple>Kevin &amp; Godley</span><span class="when" data-date>May 15, 2027</span></div>
+  </div>
+  <button id="sealBtn" class="seal" type="button" aria-label="Open the invitation">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <defs>
+            <radialGradient id="sealBlue" cx="50%" cy="85%" r="90%"><stop offset="0" stop-color="#1d4f86"/><stop offset="1" stop-color="#6aa6dd"/></radialGradient>
+            <radialGradient id="sealGold" cx="50%" cy="85%" r="90%"><stop offset="0" stop-color="#e3b23c"/><stop offset="1" stop-color="#fff0b0"/></radialGradient>
+          </defs>
+          <path transform="rotate(150 60 60)" d="M60 60 C50 78 54 100 60 112 C66 100 70 78 60 60Z" fill="url(#sealGold)" stroke="#d9a62f" stroke-width=".8"/><path transform="rotate(210 60 60)" d="M60 60 C50 78 54 100 60 112 C66 100 70 78 60 60Z" fill="url(#sealGold)" stroke="#d9a62f" stroke-width=".8"/><path transform="rotate(270 60 60)" d="M60 60 C50 78 54 100 60 112 C66 100 70 78 60 60Z" fill="url(#sealGold)" stroke="#d9a62f" stroke-width=".8"/><path transform="rotate(0 60 60)" d="M60 60 C46 46 47 18 60 6 C73 18 74 46 60 60Z" fill="url(#sealBlue)"/><path transform="rotate(0 60 60)" d="M60 56 L60 16" stroke="#cfe3f6" stroke-width="1.2" opacity=".6" fill="none"/><path transform="rotate(60 60 60)" d="M60 60 C46 46 47 18 60 6 C73 18 74 46 60 60Z" fill="url(#sealBlue)"/><path transform="rotate(60 60 60)" d="M60 56 L60 16" stroke="#cfe3f6" stroke-width="1.2" opacity=".6" fill="none"/><path transform="rotate(120 60 60)" d="M60 60 C46 46 47 18 60 6 C73 18 74 46 60 60Z" fill="url(#sealBlue)"/><path transform="rotate(120 60 60)" d="M60 56 L60 16" stroke="#cfe3f6" stroke-width="1.2" opacity=".6" fill="none"/><path transform="rotate(180 60 60)" d="M60 60 C46 46 47 18 60 6 C73 18 74 46 60 60Z" fill="url(#sealBlue)"/><path transform="rotate(180 60 60)" d="M60 56 L60 16" stroke="#cfe3f6" stroke-width="1.2" opacity=".6" fill="none"/><path transform="rotate(240 60 60)" d="M60 60 C46 46 47 18 60 6 C73 18 74 46 60 60Z" fill="url(#sealBlue)"/><path transform="rotate(240 60 60)" d="M60 56 L60 16" stroke="#cfe3f6" stroke-width="1.2" opacity=".6" fill="none"/><path transform="rotate(300 60 60)" d="M60 60 C46 46 47 18 60 6 C73 18 74 46 60 60Z" fill="url(#sealBlue)"/><path transform="rotate(300 60 60)" d="M60 56 L60 16" stroke="#cfe3f6" stroke-width="1.2" opacity=".6" fill="none"/><path transform="rotate(30 60 60)" d="M60 60 C50 50 51 30 60 20 C69 30 70 50 60 60Z" fill="url(#sealGold)" stroke="#e3b23c" stroke-width=".8"/><path transform="rotate(90 60 60)" d="M60 60 C50 50 51 30 60 20 C69 30 70 50 60 60Z" fill="url(#sealGold)" stroke="#e3b23c" stroke-width=".8"/><path transform="rotate(150 60 60)" d="M60 60 C50 50 51 30 60 20 C69 30 70 50 60 60Z" fill="url(#sealGold)" stroke="#e3b23c" stroke-width=".8"/><path transform="rotate(210 60 60)" d="M60 60 C50 50 51 30 60 20 C69 30 70 50 60 60Z" fill="url(#sealGold)" stroke="#e3b23c" stroke-width=".8"/><path transform="rotate(270 60 60)" d="M60 60 C50 50 51 30 60 20 C69 30 70 50 60 60Z" fill="url(#sealGold)" stroke="#e3b23c" stroke-width=".8"/><path transform="rotate(330 60 60)" d="M60 60 C50 50 51 30 60 20 C69 30 70 50 60 60Z" fill="url(#sealGold)" stroke="#e3b23c" stroke-width=".8"/>
+          <g stroke="#b88a1e" stroke-width="1.3" stroke-linecap="round"><path d="M60 60 L60 38"/><path d="M60 60 L44 46"/><path d="M60 60 L76 46"/><path d="M60 60 L48 70"/><path d="M60 60 L72 70"/></g>
+          <g fill="#e3b23c"><circle cx="60" cy="37" r="3"/><circle cx="43" cy="45" r="3"/><circle cx="77" cy="45" r="3"/><circle cx="47" cy="71" r="2.6"/><circle cx="73" cy="71" r="2.6"/></g>
+          <circle cx="60" cy="60" r="7" fill="#fff0b0" stroke="#e3b23c" stroke-width="1.5"/>
+        </svg>
+  </button>
+  <p class="invite-hint">Tap the flower to open</p>
+</div>
 <div class="wrap">
   <div class="ribbon" aria-hidden="true"></div>
 
@@ -847,6 +950,47 @@
 
   CH.forEach(function (c) { render(c.id); });
   updateProgress();
+})();
+</script>
+<script>
+(function () {
+  'use strict';
+  var inv = document.getElementById('invite');
+  var seal = document.getElementById('sealBtn');
+  var wrap = document.querySelector('.wrap');
+  if (!inv || !seal) return;
+
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Use the couple's details from CONFIG so there is one place to edit them.
+  try {
+    var names = inv.querySelectorAll('[data-couple]');
+    var dates = inv.querySelectorAll('[data-date]');
+    var i;
+    if (CONFIG.coupleNames) for (i = 0; i < names.length; i++) names[i].textContent = CONFIG.coupleNames;
+    if (CONFIG.dateLine) for (i = 0; i < dates.length; i++) dates[i].textContent = CONFIG.dateLine;
+  } catch (e) {}
+
+  document.body.classList.add('invite-open');
+  if (wrap) wrap.setAttribute('inert', '');
+  try { seal.focus({ preventScroll: true }); } catch (e) { seal.focus(); }
+
+  function finish() {
+    inv.hidden = true;
+    document.body.classList.remove('invite-open');
+    var first = document.getElementById('nameInput');
+    if (first && !document.getElementById('nameStep').hidden) { try { first.focus({ preventScroll: true }); } catch (e) {} }
+  }
+
+  function openInvite() {
+    if (inv.classList.contains('is-open')) return;
+    inv.classList.add('is-open');
+    if (wrap) { wrap.removeAttribute('inert'); wrap.classList.remove('reveal'); void wrap.offsetWidth; wrap.classList.add('reveal'); }
+    window.scrollTo(0, 0);
+    setTimeout(finish, reduce ? 500 : 2200);
+  }
+
+  seal.addEventListener('click', openInvite);
 })();
 </script>
 </body>

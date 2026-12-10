@@ -12,6 +12,10 @@ python3 -m http.server 8080
 
 Then go to [http://localhost:8080](http://localhost:8080).
 
+## Invitation landing page
+
+The page opens on a butter yellow and blue invitation with the **G | K** monogram. Tapping the flower seal swings the two halves open like doors and reveals the photo challenge. The couple's names and date on the cover come from `CONFIG`. It respects reduced-motion settings and is skipped if JavaScript is off.
+
 ## What was matched
 
 The guest flow matches the live Apps Script app: copy, challenge list, photo limits, resizing, upload retries, and offline behavior. The page is a cream invitation on a soft blue ground. After five photos are saved, it closes with the guest’s name and a thank-you.
