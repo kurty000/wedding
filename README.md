@@ -14,7 +14,7 @@ Then go to [http://localhost:8080](http://localhost:8080).
 
 ## Invitation landing page
 
-The page opens on a butter yellow and blue envelope with the **G | K** monogram. Tapping the flower lifts the flap, slides the invitation card out, then moves into the card and fades to the photo challenge. The couple's names and date on the card come from `CONFIG`. It respects reduced-motion settings and is skipped if JavaScript is off.
+The page opens on a full-screen butter yellow and blue envelope with the **G | K** monogram and a lily seal. Tapping the flower lifts the flap away, slides the invitation card out, drops the envelope, then zooms the card into the photo challenge. The couple's names and date on the card come from `CONFIG`. It respects reduced-motion settings and is skipped if JavaScript is off.
 
 ## What was matched
 
